@@ -1,4 +1,4 @@
-# FieldSense
+# FieldSense by SenseGrass
 
 **Know your field before you plant.** Drop a pin or outline a field anywhere on Earth and FieldSense reads 35 years of daily weather, soil maps, terrain and 25 years of satellite greenness. It then scores 67 crops season by season with a daily soil-water balance and returns:
 
@@ -74,7 +74,7 @@ Everything works with **no keys at all**. Keys only add sources or raise limits.
 | `ADMIN_EMAILS` | Comma-separated emails that get the admin role (Admin page) |
 | `RESEND_API_KEY`, `ALERTS_FROM` | Email weather alerts through [Resend](https://resend.com) to users who opt in (accounts on). `ALERTS_FROM` is the sender, e.g. `FieldSense <alerts@sensegrass.com>` on a domain verified in Resend. Without both, alerts stay in the app. |
 | `ALERTS_ENABLED` | `false` stops the background alert scan (default on: shortly after boot, then every 3 hours, each field once a day) |
-| `APP_URL` | Public URL used in alert emails (defaults to Railway's public domain) |
+| `APP_URL` | Public URL used for canonical links, social previews, the sitemap, and alert emails (defaults to Railway's public domain) |
 | `HOST` | Bind address (default `::`, IPv4 + IPv6) |
 | `LOG_LEVEL` | Fastify log level |
 
@@ -214,7 +214,7 @@ docker run -p 8787:8787 --env-file .env -v fieldsense-data:/app/data fieldsense
 
 ## Contact & Enterprise Support
 
-FieldSense is developed in collaboration with SenseGrass. For enterprise data integrations, dedicated agronomy models, custom weather stations, or API access:
+FieldSense is a product of [SenseGrass](https://sensegrass.com/). For enterprise data integrations, dedicated agronomy models, custom weather stations, or API access:
 
 - **Contact Person:** Lalit Gautam
 - **Email:** [lalit@sensegrass.com](mailto:lalit@sensegrass.com)

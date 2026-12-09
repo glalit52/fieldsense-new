@@ -47,7 +47,7 @@ export const config = {
     resendKey: env.RESEND_API_KEY || "",
     from: env.ALERTS_FROM || "",
   },
-  /** Public URL of the app for links in emails. */
+  /** Public URL of the app for search metadata, social previews and email links. */
   appUrl: env.APP_URL || (env.RAILWAY_PUBLIC_DOMAIN ? `https://${env.RAILWAY_PUBLIC_DOMAIN}` : ""),
   openMeteoKey: env.OPEN_METEO_API_KEY || "",
   userAgent: `FieldSense/1.0 (${env.CONTACT_EMAIL || "lalit@sensegrass.com"})`,

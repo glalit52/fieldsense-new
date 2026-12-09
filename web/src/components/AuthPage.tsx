@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from "react";
 import { api, type User } from "../lib/api.ts";
 import { useT } from "../lib/i18n.tsx";
+import BrandMark from "./BrandMark.tsx";
 
 interface AuthPageProps {
   initialMode?: "login" | "signup";
@@ -88,10 +89,9 @@ export default function AuthPage({ initialMode = "login", contact = "lalit@sense
       <div className="auth-card-container">
         {/* Brand Header */}
         <div className="auth-brand-header">
-          <div className="auth-logo-icon">
-            <span>◆</span>
-          </div>
+          <BrandMark size={56} className="auth-logo-icon" />
           <h1 className="auth-brand-title">FieldSense</h1>
+          <span className="auth-brand-owner">by <a href="https://sensegrass.com/" className="auth-support-link">SenseGrass</a></span>
           <p className="auth-brand-tagline">
             {t("Precision soil intelligence, 35-yr agro-climate & satellite monitoring")}
           </p>
@@ -278,7 +278,6 @@ export default function AuthPage({ initialMode = "login", contact = "lalit@sense
         </div>
 
         <div className="auth-page-footer">
-          <span>{t("Powered by SenseGrass Inc. · Enterprise Agricultural Intelligence")}</span>
           <a href={`mailto:${contact}`} className="auth-support-link">
             {t("Need support?")} {contact}
           </a>

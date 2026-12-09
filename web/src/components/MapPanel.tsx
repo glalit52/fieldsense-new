@@ -99,10 +99,10 @@ export default function MapPanel({ point, polygon, onPoint, onPolygon, ndviTiles
             <Tooltip>{s.name}</Tooltip>
           </CircleMarker>
         ))}
-        {polygon && <Polygon positions={polygon.map(([x, y]) => [y, x] as [number, number])} pathOptions={{ color: "#a3e635", weight: 3, fillOpacity: 0.12 }} />}
-        {draft.length > 0 && <Polyline positions={draft.map(([x, y]) => [y, x] as [number, number])} pathOptions={{ color: "#facc15", dashArray: "6 4", weight: 3 }} />}
-        {draft.map(([x, y], i) => <CircleMarker key={i} center={[y, x]} radius={4} pathOptions={{ color: "#facc15", fillOpacity: 1 }} />)}
-        {point && !polygon && <CircleMarker center={[point.lat, point.lon]} radius={9} pathOptions={{ color: "#fff", weight: 3, fillColor: "#22c55e", fillOpacity: 1 }} />}
+        {polygon && <Polygon positions={polygon.map(([x, y]) => [y, x] as [number, number])} pathOptions={{ color: "#80d889", weight: 3, fillOpacity: 0.12 }} />}
+        {draft.length > 0 && <Polyline positions={draft.map(([x, y]) => [y, x] as [number, number])} pathOptions={{ color: "#fcc30b", dashArray: "6 4", weight: 3 }} />}
+        {draft.map(([x, y], i) => <CircleMarker key={i} center={[y, x]} radius={4} pathOptions={{ color: "#fcc30b", fillOpacity: 1 }} />)}
+        {point && !polygon && <CircleMarker center={[point.lat, point.lon]} radius={9} pathOptions={{ color: "#fff", weight: 3, fillColor: "#3eb049", fillOpacity: 1 }} />}
       </MapContainer>
 
       <form className="map-search" onSubmit={doSearch}>
