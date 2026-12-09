@@ -1,5 +1,6 @@
 import fs from "node:fs";
-import Fastify, { type FastifyServerOptions } from "fastify";
+import path from "node:path";
+import Fastify, { type FastifyReply, type FastifyServerOptions } from "fastify";
 import compress from "@fastify/compress";
 import cookie from "@fastify/cookie";
 import cors from "@fastify/cors";
@@ -50,20 +51,50 @@ export async function buildApp(opts: { logger?: FastifyServerOptions["logger"] }
   await app.register(alertRoutes);
 
   // ---------- the built web app ----------
-  const hasWeb = fs.existsSync(config.webDist);
-  if (hasWeb) {
+  const indexPath = path.join(config.webDist, "index.html");
+  let sendIndex: ((reply: FastifyReply) => FastifyReply) | undefined;
+  if (fs.existsSync(indexPath)) {
+    const url = URL.parse(config.appUrl);
+    const publicOrigin = url && (url.protocol === "https:" || url.protocol === "http:") ? url.origin : "";
+    const origin = publicOrigin.replaceAll("&", "&amp;").replaceAll('"', "&quot;");
+    let html = fs.readFileSync(indexPath, "utf8");
+    if (publicOrigin) {
+      html = html.replace("<!-- public-url -->", () =>
+        `<link rel="canonical" href="${origin}/" /><meta property="og:url" content="${origin}/" />`)
+        .replaceAll('content="/fieldsense-og.jpg"', () => `content="${origin}/fieldsense-og.jpg"`);
+    }
+
+    app.get("/sitemap.xml", (_req, reply) => {
+      if (!publicOrigin) return reply.code(404).send({ error: "Not found" });
+      return reply.type("application/xml; charset=utf-8").send(
+        `<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"><url><loc>${origin}/</loc></url></urlset>`,
+      );
+    });
+
+    app.get("/robots.txt", (_req, reply) => reply.type("text/plain; charset=utf-8").send(
+      `User-agent: *\nDisallow: /api/\n${publicOrigin ? `Sitemap: ${publicOrigin}/sitemap.xml\n` : ""}`,
+    ));
+
+    const serveIndex = (reply: FastifyReply) =>
+      reply.header("cache-control", "no-cache").type("text/html; charset=utf-8").send(html);
+
+    sendIndex = serveIndex;
+    app.get("/", (_req, reply) => serveIndex(reply));
+    app.get("/index.html", (_req, reply) => serveIndex(reply));
+
     await app.register(fstatic, {
       root: config.webDist,
       wildcard: false,
+      globIgnore: ["index.html"],
       setHeaders(reply, file) {
-        // Vite fingerprints everything under assets/, so those never change; index.html must always revalidate.
+        // Vite fingerprints all files under assets/.
         reply.header("cache-control", file.includes("/assets/") ? "public, max-age=31536000, immutable" : "no-cache");
       },
     });
   }
   app.setNotFoundHandler((req, reply) => {
-    if (req.url.startsWith("/api") || !hasWeb || req.method !== "GET") return reply.code(404).send({ error: "Not found" });
-    return reply.header("cache-control", "no-cache").sendFile("index.html");
+    if (req.url.startsWith("/api") || !sendIndex || req.method !== "GET") return reply.code(404).send({ error: "Not found" });
+    return sendIndex(reply);
   });
 
   return app;

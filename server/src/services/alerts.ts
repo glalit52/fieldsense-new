@@ -171,7 +171,7 @@ async function emailNewAlerts(log?: FastifyBaseLogger) {
     const lines = list.map((a) => `<li><b>${escapeHtml(a.fieldName)}</b>: ${escapeHtml(alertText(a))}</li>`).join("");
     const html = `<p>Hello ${escapeHtml(u.name)},</p><p>New weather alerts for your fields:</p><ul>${lines}</ul>`
       + (config.appUrl ? `<p><a href="${config.appUrl}">Open FieldSense</a> for the full 16-day plan.</p>` : "")
-      + `<p style="color:#666;font-size:12px">You get these because alert emails are on in FieldSense settings.</p>`;
+      + `<p style="color:#495a70;font-size:12px">FieldSense by SenseGrass · You get these because alert emails are on in FieldSense settings.</p>`;
     try {
       const res = await fetch("https://api.resend.com/emails", {
         method: "POST",

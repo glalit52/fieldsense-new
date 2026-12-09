@@ -4,7 +4,8 @@ import type { CheckMeta } from "../stores/checks.ts";
 import { A4, PdfDoc, textWidth, wrap } from "./pdf.ts";
 
 type RGB = [number, number, number];
-const GREEN: RGB = [0.18, 0.49, 0.2], INK: RGB = [0.13, 0.15, 0.13], MUTED: RGB = [0.42, 0.45, 0.42], RULE: RGB = [0.85, 0.87, 0.85];
+const NAVY: RGB = [0.01, 0.08, 0.18], GOLD: RGB = [0.99, 0.76, 0.04];
+const GREEN: RGB = [0.13, 0.4, 0.18], MUTED: RGB = [0.29, 0.35, 0.44], RULE: RGB = [0.83, 0.87, 0.91];
 const LEVEL: Record<string, RGB> = { low: [0.3, 0.62, 0.32], moderate: [0.85, 0.6, 0.1], high: [0.8, 0.22, 0.18], danger: [0.8, 0.22, 0.18], warn: [0.85, 0.6, 0.1], info: [0.25, 0.45, 0.7] };
 const M = 42; // page margin
 const W = A4.w - 2 * M;
@@ -38,14 +39,14 @@ class Flow {
     this.doc.line(M, this.y, M + W, this.y, RULE, 0.8);
     this.y -= 14;
   }
-  para(s: string, size = 9.5, color: RGB = INK, indent = 0, bold = false) {
+  para(s: string, size = 9.5, color: RGB = NAVY, indent = 0, bold = false) {
     for (const line of wrap(s, W - indent, size, bold)) {
       this.need(size + 4);
       this.doc.text(M + indent, this.y, line, { size, color, bold });
       this.y -= size + 3.5;
     }
   }
-  bullet(s: string, color: RGB = INK) {
+  bullet(s: string, color: RGB = NAVY) {
     const lines = wrap(s, W - 14, 9.5);
     this.need(lines.length * 13);
     this.doc.rect(M + 2, this.y + 2, 3.5, 3.5, color);
@@ -125,14 +126,15 @@ export function reportPdf(r: any, extra: PdfExtras = {}) {
   const flow = new Flow(doc, `FieldSense · ${title} · ${checked.toISOString().slice(0, 10)}`);
 
   // Header band
-  doc.rect(0, A4.h - 92, A4.w, 92, GREEN);
-  doc.text(M, A4.h - 40, "FieldSense", { size: 22, bold: true, color: [1, 1, 1] });
-  doc.text(M, A4.h - 56, "Precision agro-climatic field report · SenseGrass", { size: 9.5, color: [0.88, 0.95, 0.88] });
+  doc.rect(0, A4.h - 92, A4.w, 92, NAVY);
+  doc.rect(0, A4.h - 94, A4.w, 2, GOLD);
+  doc.text(M, A4.h - 40, "FieldSense by SenseGrass", { size: 22, bold: true, color: [1, 1, 1] });
+  doc.text(M, A4.h - 56, "Precision agro-climatic field report", { size: 9.5, color: [0.88, 0.93, 0.98] });
   doc.text(A4.w - M, A4.h - 40, checked.toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" }), { size: 10, color: [1, 1, 1], align: "right" });
-  doc.text(A4.w - M, A4.h - 56, config.contactEmail, { size: 9, color: [0.88, 0.95, 0.88], align: "right" });
+  doc.text(A4.w - M, A4.h - 56, config.contactEmail, { size: 9, color: [0.88, 0.93, 0.98], align: "right" });
   flow.y = A4.h - 120;
 
-  flow.para(title, 15, INK, 0, true);
+  flow.para(title, 15, NAVY, 0, true);
   flow.para([
     `${f(loc.lat, 4)}, ${f(loc.lon, 4)}`, loc.areaHa ? `${f(loc.areaHa, 1)} ha outlined` : "pin (no outline)",
     loc.elevation != null ? `${f(loc.elevation, 0)} m elevation` : "", r.climate?.normals?.climateClass ?? "",
@@ -141,7 +143,7 @@ export function reportPdf(r: any, extra: PdfExtras = {}) {
   const head = wrap(r.headline ?? "", W - 20, 12, true);
   const boxH = head.length * 16 + 12;
   flow.need(boxH + 10);
-  doc.rect(M, flow.y - boxH, W, boxH, [0.92, 0.96, 0.92]);
+  doc.rect(M, flow.y - boxH, W, boxH, [0.93, 0.95, 0.97]);
   head.forEach((line, i) => doc.text(M + 10, flow.y - 17 - i * 16, line, { size: 12, bold: true, color: GREEN }));
   flow.y -= boxH + 18;
 
@@ -177,7 +179,7 @@ export function reportPdf(r: any, extra: PdfExtras = {}) {
   flow.para(`Texture ${s.texture ?? "–"} over ${s.textureSub ?? "–"}; drainage ${s.drainage ?? "–"}; plant-available water ${f(s.awcMmPerM, 0)} mm per metre; carbon stock ${f(s.carbonStockTPerHa30, 0)} t/ha (0–30 cm). Source: ${s.source ?? "–"} (${s.confidence ?? "–"} confidence).`, 9);
   flow.gap(4);
   const lime = r.lime ?? {};
-  flow.para(`Lime: ${lime.call ?? "–"}${lime.call && lime.call !== "None needed" ? `. About ${f(lime.rateTPerHa?.mid)} t/ha (range ${f(lime.rateTPerHa?.low)}–${f(lime.rateTPerHa?.high)}) of good agricultural lime to reach pH ${f(lime.targetPh, 1)}.` : "."}`, 9.5, INK, 0, true);
+  flow.para(`Lime: ${lime.call ?? "–"}${lime.call && lime.call !== "None needed" ? `. About ${f(lime.rateTPerHa?.mid)} t/ha (range ${f(lime.rateTPerHa?.low)}–${f(lime.rateTPerHa?.high)}) of good agricultural lime to reach pH ${f(lime.targetPh, 1)}.` : "."}`, 9.5, NAVY, 0, true);
   for (const n of lime.notes ?? []) flow.bullet(n, GREEN);
 
   // Risks

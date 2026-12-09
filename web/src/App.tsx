@@ -11,6 +11,7 @@ import FutureTab from "./components/FutureTab.tsx";
 import Agris from "./components/Agris.tsx";
 import Fields from "./components/Fields.tsx";
 import Account from "./components/Account.tsx";
+import BrandMark from "./components/BrandMark.tsx";
 import AuthDialog from "./components/AuthDialog.tsx";
 import AuthPage from "./components/AuthPage.tsx";
 import Modal from "./components/Modal.tsx";
@@ -243,7 +244,7 @@ export default function App() {
   if (bootError && user === undefined) {
     return (
       <div className="session-loader">
-        <span className="session-loader-diamond">◆</span>
+        <BrandMark size={52} className="session-loader-mark" />
         <h2>FieldSense</h2>
         <p className="form-error" role="alert">{t(bootError)}</p>
         <button className="primary" onClick={() => setBootTry((n) => n + 1)}>{t("Try again")}</button>
@@ -255,7 +256,7 @@ export default function App() {
   if (user === undefined) {
     return (
       <div className="session-loader">
-        <span className="session-loader-diamond">◆</span>
+        <BrandMark size={52} className="session-loader-mark" />
         <h2>FieldSense</h2>
         <p className="muted small">{t("Checking secure session…")}</p>
       </div>
@@ -283,8 +284,8 @@ export default function App() {
     <div className="app">
       <header className="topbar">
         <div className="brand">
-          <span className="logo">◆</span> FieldSense
-          <small>{t("soil · crops · climate · satellites")}</small>
+          <BrandMark size={34} />
+          <div>FieldSense <small>by <a href="https://sensegrass.com/">SenseGrass</a></small></div>
         </div>
         <nav>
           <button className={view === "check" ? "active" : ""} onClick={() => setView("check")}>{t("Check a field")}</button>
